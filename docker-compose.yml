@@ -1,0 +1,97 @@
+name: noteraji
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: noteraji-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: notesphere
+      POSTGRES_USER: notesphere
+      POSTGRES_PASSWORD: notesphere
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notesphere -d notesphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  nlp-service:
+    build: ./nlp-service
+    container_name: noteraji-nlp
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: noteraji-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nlp-service:
+        condition: service_started
+    environment:
+      APP_NAME: NoteRaji
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:5173
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: notesphere
+      DB_USERNAME: notesphere
+      DB_PASSWORD: notesphere
+      NLP_SERVICE_URL: http://nlp-service:8001
+      NLP_DUPLICATE_THRESHOLD: 0.75
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  frontend:
+    build: ./frontend
+    container_name: noteraji-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # Vite dev server proxy target for /api — must be the Docker network
+      # hostname (this container's own "localhost" is not the backend).
+      VITE_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+
+  # Dev-only visual DB browser (login screen: system=PostgreSQL,
+  # server=postgres, user/pass/db=notesphere). Not started by
+  # `docker compose up` on its own — needs the "tools" profile, and is
+  # never pulled into production (docker-compose.prod.yml never enables
+  # that profile and doesn't publish a port for it either way).
+  adminer:
+    image: adminer:5
+    container_name: noteraji-adminer
+    restart: unless-stopped
+    profiles: ["tools"]
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+  backend-vendor:
+  frontend-node-modules:

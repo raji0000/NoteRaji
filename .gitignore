@@ -1,0 +1,42 @@
+# Env / secrets
+.env
+.env.prod
+.env.*.local
+
+# Backend (Laravel)
+backend/vendor/
+backend/node_modules/
+backend/storage/*.key
+backend/storage/app/*
+!backend/storage/app/.gitignore
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+!backend/storage/framework/**/.gitignore
+backend/storage/logs/*
+!backend/storage/logs/.gitignore
+backend/bootstrap/cache/*.php
+backend/database/database.sqlite
+backend/.phpunit.result.cache
+backend/public/hot
+
+# Frontend (React/Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# NLP service (Python/FastAPI)
+nlp-service/venv/
+nlp-service/__pycache__/
+nlp-service/**/__pycache__/
+nlp-service/.pytest_cache/
+nlp-service/**/*.pyc
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Dumps
+*.sql

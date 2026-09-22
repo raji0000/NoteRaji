@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoteRaji — Intelligent Notes</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Runs before first paint so a dark-mode user never sees a white
+      // flash. Mirrors ThemeContext: "system" leaves data-theme unset and
+      // lets the prefers-color-scheme media query decide.
+      (function () {
+        try {
+          var t = localStorage.getItem('noteraji_theme');
+          if (t === 'dark' || t === 'light') {
+            document.documentElement.setAttribute('data-theme', t);
+            document.documentElement.style.colorScheme = t;
+          }
+        } catch (e) {
+          /* storage blocked — fall back to the OS setting */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
